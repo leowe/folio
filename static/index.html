@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Folio — Instapaper Backlog Picker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="auth-gate" class="auth-gate hidden">
+    <div class="auth-card">
+      <div class="brand-mark">Folio</div>
+      <h1>Unlock your reading list</h1>
+      <p class="muted">Enter your app password to access your backlog.</p>
+      <form id="auth-form">
+        <input id="auth-password" type="password" placeholder="Password" autocomplete="current-password" required />
+        <button type="submit" class="btn btn-primary">Unlock</button>
+      </form>
+      <p id="auth-error" class="error-text hidden"></p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="brand-btn" data-view="pick" title="Back to Picker">
+          <span class="brand-dot"></span>
+          <span class="brand-name">Folio</span>
+        </button>
+        <span id="stat-pill" class="stat-pill">0 unread</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary">
+        <button class="nav-tab active" data-view="pick">Pick</button>
+        <button class="nav-tab" data-view="backlog">Backlog</button>
+        <button class="nav-tab" data-view="setup">Connect</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="theme-switcher" role="group" aria-label="Theme">
+          <button class="theme-btn" data-theme-choice="paper" title="Paper">Aa</button>
+          <button class="theme-btn" data-theme-choice="sepia" title="Sepia">Aa</button>
+          <button class="theme-btn" data-theme-choice="night" title="Night">Aa</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- VIEW: PICK -->
+      <section id="view-pick" class="view active">
+        <!-- Ask Time Prompt -->
+        <div id="time-prompt" class="time-prompt">
+          <p class="eyebrow">Your Instapaper Backlog</p>
+          <h1>How much time do you have?</h1>
+          <p class="subtitle">Pick a window and I’ll surface one great article that fits — or let me choose.</p>
+
+          <div class="time-grid">
+            <button class="time-card" data-minutes="5">
+              <span class="time-val">5 min</span>
+              <span class="time-desc">Quick read</span>
+            </button>
+            <button class="time-card" data-minutes="15">
+              <span class="time-val">15 min</span>
+              <span class="time-desc">Coffee break</span>
+            </button>
+            <button class="time-card" data-minutes="30">
+              <span class="time-val">30+ min</span>
+              <span class="time-desc">Deep dive</span>
+            </button>
+            <button class="time-card time-card-accent" data-minutes="any">
+              <span class="time-val">Surprise me</span>
+              <span class="time-desc">Just pick one</span>
+            </button>
+          </div>
+
+          <form id="custom-time-form" class="custom-time-form">
+            <label for="custom-minutes" class="muted">Or exact minutes:</label>
+            <input id="custom-minutes" type="number" min="1" max="180" placeholder="10" />
+            <button type="submit" class="btn btn-secondary">Pick</button>
+          </form>
+        </div>
+
+        <!-- Recommendation Card -->
+        <div id="pick-stage" class="pick-stage hidden">
+          <div class="filter-bar">
+            <div class="filter-chips">
+              <button class="chip" data-minutes="5">5m</button>
+              <button class="chip" data-minutes="15">15m</button>
+              <button class="chip" data-minutes="30">30m+</button>
+              <button class="chip" data-minutes="any">Any length</button>
+            </div>
+            <button id="back-to-time-btn" class="link-btn">Change time</button>
+          </div>
+
+          <article id="rec-card" class="rec-card">
+            <div class="rec-meta-top">
+              <span id="rec-reason" class="reason-badge"></span>
+              <span id="rec-readtime" class="readtime-badge"></span>
+            </div>
+            <div id="rec-domain" class="rec-domain"></div>
+            <h2 id="rec-title" class="rec-title"></h2>
+            <p id="rec-excerpt" class="rec-excerpt"></p>
+            <div id="rec-tags" class="tag-row"></div>
+
+            <div class="rec-actions">
+              <button id="read-here-btn" class="btn btn-primary">Read Here</button>
+              <a id="open-original-btn" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Open Original ↗</a>
+            </div>
+
+            <div class="rec-secondary-actions">
+              <button id="mark-read-btn" class="btn btn-ghost-success">✓ Mark Read</button>
+              <button id="another-pick-btn" class="btn btn-ghost">↻ Another pick</button>
+              <button id="snooze-btn" class="btn btn-ghost">Later (24h)</button>
+            </div>
+          </article>
+
+          <div id="empty-pick" class="empty-state hidden">
+            <h2>Your unread queue is clear!</h2>
+            <p class="muted">Sync Instapaper or upload a CSV export in the Connect tab to load more articles.</p>
+            <button class="btn btn-primary" data-view="setup">Connect Instapaper</button>
+          </div>
+        </div>
+
+        <!-- Built-in Reader -->
+        <article id="reader-view" class="reader-view hidden">
+          <div class="reader-toolbar">
+            <button id="close-reader-btn" class="btn btn-ghost">← Back to pick</button>
+            <div class="reader-toolbar-right">
+              <a id="reader-original-link" class="btn btn-ghost" href="#" target="_blank" rel="noopener noreferrer">Original ↗</a>
+              <button id="reader-mark-read-btn" class="btn btn-primary">✓ Mark Read</button>
+            </div>
+          </div>
+
+          <header class="reader-header">
+            <div id="reader-meta" class="reader-meta"></div>
+            <h1 id="reader-title" class="reader-title"></h1>
+          </header>
+
+          <div id="reader-notice" class="notice-banner hidden"></div>
+          <div id="reader-body" class="reader-body"></div>
+
+          <footer class="reader-footer">
+            <button id="reader-done-btn" class="btn btn-primary">✓ Done — Archive & Pick Next</button>
+            <button id="reader-skip-btn" class="btn btn-secondary">Skip for now</button>
+          </footer>
+        </article>
+      </section>
+
+      <!-- VIEW: BACKLOG -->
+      <section id="view-backlog" class="view">
+        <div class="section-header">
+          <div>
+            <h1>Backlog</h1>
+            <p id="backlog-summary" class="muted"></p>
+          </div>
+          <div class="backlog-controls">
+            <button id="estimate-btn" class="btn btn-secondary">Estimate missing times</button>
+          </div>
+        </div>
+
+        <div id="estimate-banner" class="notice-banner hidden"></div>
+
+        <div class="backlog-filters">
+          <input id="backlog-search" type="search" placeholder="Search title, site, or snippet…" />
+          <select id="backlog-status">
+            <option value="unread">Unread</option>
+            <option value="archived">Archived</option>
+            <option value="snoozed">Snoozed</option>
+            <option value="all">All</option>
+          </select>
+          <select id="backlog-max-min">
+            <option value="">Any length</option>
+            <option value="6">≤ 5 min</option>
+            <option value="16">≤ 15 min</option>
+            <option value="30">≤ 30 min</option>
+          </select>
+        </div>
+
+        <div id="backlog-list" class="backlog-list"></div>
+      </section>
+
+      <!-- VIEW: SETUP / CONNECT -->
+      <section id="view-setup" class="view">
+        <div class="section-header">
+          <div>
+            <h1>Connect & Preferences</h1>
+            <p id="sync-status-line" class="muted"></p>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-card">
+            <h3>Opening Behavior</h3>
+            <p class="muted">Choose what Folio does as soon as you open it.</p>
+            <div class="radio-stack">
+              <label class="radio-option">
+                <input type="radio" name="open_mode" value="ask_time" />
+                <span>
+                  <strong>Ask how much time I have</strong>
+                  <small>Shows 5m / 15m / 30m+ and “Surprise me”</small>
+                </span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="open_mode" value="instant" />
+                <span>
+                  <strong>Recommend one immediately</strong>
+                  <small>Drops straight into a picked article on launch</small>
+                </span>
+              </label>
+            </div>
+            <div class="inline-field">
+              <label for="wpm-input">Reading speed (words/min):</label>
+              <input id="wpm-input" type="number" min="120" max="450" value="230" />
+              <button id="save-prefs-btn" class="btn btn-secondary">Save</button>
+            </div>
+          </div>
+
+          <div class="setup-card">
+            <div class="card-header-row">
+              <h3>Option 1: Instapaper API v2 Accounts</h3>
+              <button id="sync-all-btn" class="btn btn-secondary btn-compact hidden" type="button">Sync all</button>
+            </div>
+            <p class="muted">
+              Link one or more Instapaper accounts. Each article remembers its account so Mark Read archives back to the right one.
+              Generate a Personal Access Token at <code>instapaper.com/developers/applications</code>.
+            </p>
+            <div id="accounts-list" class="accounts-list"></div>
+            <form id="api-v2-form" class="stack-form">
+              <input id="api-label-input" type="text" placeholder="Account label (e.g. Personal, Work)" />
+              <input id="api-token-input" type="password" placeholder="Paste Personal Access Token" required />
+              <button type="submit" class="btn btn-primary">Add &amp; Sync Account</button>
+            </form>
+          </div>
+
+          <div class="setup-card">
+            <h3>Option 2: Private Unread RSS Feed</h3>
+            <p class="muted">
+              In Instapaper Unread → <code>•••</code> menu → RSS, copy your secret feed URL. Live read-only sync.
+            </p>
+            <form id="rss-form" class="stack-form">
+              <input id="rss-url-input" type="url" placeholder="https://www.instapaper.com/rss/..." required />
+              <button type="submit" class="btn btn-primary">Sync RSS Feed</button>
+            </form>
+          </div>
+
+          <div class="setup-card">
+            <h3>Option 3: Instapaper CSV Export</h3>
+            <p class="muted">
+              Works with any account: Settings → Export → Download <code>instapaper-export.csv</code> and drop it here.
+            </p>
+            <form id="csv-form" class="stack-form">
+              <input id="csv-file-input" type="file" accept=".csv,text/csv" required />
+              <label class="checkbox-row">
+                <input id="csv-include-all" type="checkbox" />
+                <span>Also import Archive &amp; custom folders</span>
+              </label>
+              <button type="submit" class="btn btn-primary">Import CSV</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="demo-reset-row">
+          <button id="load-demo-btn" class="btn btn-ghost">Load sample demo articles</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

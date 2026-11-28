@@ -1,0 +1,16 @@
+services:
+  folio:
+    build: .
+    container_name: instapaper-folio
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./data:/data
+    environment:
+      - PORT=8090
+      - DB_PATH=/data/instapaper.db
+      # Optional: uncomment if exposing on a public domain
+      # - APP_PASSWORD=choose-a-strong-password
+    mem_limit: 96m
+    cpus: 0.5

@@ -1,0 +1,13 @@
+[project]
+name = "instapaper-folio"
+version = "0.1.0"
+description = "Low-memory Instapaper backlog picker and reader"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+folio = "app.server:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
