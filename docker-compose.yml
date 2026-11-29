@@ -16,7 +16,6 @@ services:
       resources:
         limits:
           memory: 96m
-          cpus: "0.5"
 
 volumes:
   folio-data:
